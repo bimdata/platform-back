@@ -2,6 +2,7 @@
 # (c) BIMData support@bimdata.io
 # For the full copyright and license information, please view the LICENSE
 # file that was distributed with this source code.
+from django.conf import settings
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins
 from rest_framework import permissions
@@ -33,8 +34,9 @@ from utils.log import log_user_connect
 @log_user_connect
 def create_or_update_user(request):
     if hasattr(request, "user_created"):
-        access_token = get_jwt_value(request).decode("utf-8")
-        request.user.create_demo(access_token)
+        if settings.CREATE_DEMO_ON_FIRST_LOGIN:
+            access_token = get_jwt_value(request).decode("utf-8")
+            request.user.create_demo(access_token)
         return Response("", status=status.HTTP_201_CREATED)
     return Response("", status=status.HTTP_200_OK)
 

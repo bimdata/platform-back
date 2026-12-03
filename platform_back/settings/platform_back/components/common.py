@@ -51,7 +51,20 @@ MIDDLEWARE = [
 
 NOTIFS_DELAY = env.int("NOTIFS_DELAY", default=5)  # minutes
 
-CORS_ORIGIN_ALLOW_ALL = True
+CREATE_DEMO_ON_FIRST_LOGIN = env.bool("CREATE_DEMO_ON_FIRST_LOGIN", default=True)
+SEND_ONBOARDING_EMAIL = env.bool("SEND_ONBOARDING_EMAIL", default=True)
+
+# This need the rabbitmq + celery setup
+ENABLE_PROJECT_NOTIFICATIONS = env.bool("ENABLE_PROJECT_NOTIFICATIONS", default=True)
+
+# Allow every origin by default. Set CORS_ORIGIN_ALLOW_ALL=false to restrict to
+# CORS_ALLOWED_ORIGINS, which falls back to PLATFORM_URL when not set.
+CORS_ORIGIN_ALLOW_ALL = env.bool("CORS_ORIGIN_ALLOW_ALL", default=True)
+if not CORS_ORIGIN_ALLOW_ALL:
+    CORS_ALLOWED_ORIGINS = env.list(
+        "CORS_ALLOWED_ORIGINS",
+        default=[PLATFORM_URL] if PLATFORM_URL else [],
+    )
 
 CORS_ALLOW_HEADERS = default_headers + ("Content-Encoding",)
 
