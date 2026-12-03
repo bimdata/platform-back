@@ -17,6 +17,7 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+from django.conf import settings
 from django.urls import include
 from django.urls import path
 from rest_framework.routers import DefaultRouter
@@ -53,15 +54,19 @@ urlpatterns = [
     ),
     path("fav/", user_views.get_user_favorites, name="fav"),
     path("webhook", webhook_views.WebHookView.as_view(), name="webhook_handler"),
-    path(
-        "cloud/<int:cloud_id>/project/<int:project_id>/notification",
-        notification_views.NotificationView.as_view(),
-        name="notifications",
-    ),
-    path(
-        "notification/webhook",
-        notification_views.webhook,
-        name="notifications-webhook",
-    ),
     path("", include(router.urls)),
 ]
+
+if settings.ENABLE_PROJECT_NOTIFICATIONS:
+    urlpatterns += [
+        path(
+            "cloud/<int:cloud_id>/project/<int:project_id>/notification",
+            notification_views.NotificationView.as_view(),
+            name="notifications",
+        ),
+        path(
+            "notification/webhook",
+            notification_views.webhook,
+            name="notifications-webhook",
+        ),
+    ]
